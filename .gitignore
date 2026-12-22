@@ -1,0 +1,14 @@
+# build outputs
+target/
+windows/target/
+dist/
+*.exe
+*.zip
+
+# python
+__pycache__/
+*.pyc
+
+# os
+Thumbs.db
+.DS_Store

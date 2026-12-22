@@ -1,0 +1,23 @@
+{
+  "ASPECT RATIO": "宽高比",
+  "STRAIGHTEN": "校正",
+  "Landscape": "横向",
+  "Portrait": "纵向",
+  "Reset Crop": "重置裁剪",
+  "return applies · esc cancels": "回车应用 · Esc 取消",
+  "None": "无",
+  "Color filter": "滤色镜",
+  "Done &Cropping\tCtrl+K": "完成裁剪\tCtrl+K",
+  "Starting…": "正在启动…",
+  "Edits pasted": "已粘贴调整",
+  "Edits copied": "已复制调整",
+  "Edits reset": "已重置调整",
+  "Rating raised": "已提高星级",
+  "Rating lowered": "已降低星级",
+  "Not duplicated": "未创建副本",
+  "Duplicated": "已创建副本",
+  "and more": "还有更多",
+  "and N more": "还有 N 项",
+  "1 edit": "1 项调整",
+  "Show animations in Windows": "在 Windows 中显示动画"
+}

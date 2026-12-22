@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate dictionaries and generated zh.rs
+        run: |
+          python localization/tools/gen_zh.py --check
+          python - <<'PY'
+          import glob, json
+          files = ["localization/dict/zh-map.json", *sorted(glob.glob("localization/dict/zh-extra-*.json"))]
+          entries = {}
+          for f in files:
+              data = json.load(open(f, encoding="utf-8"))
+              assert isinstance(data, dict), f
+              for k, v in data.items():
+                  assert isinstance(k, str) and k, f
+                  assert isinstance(v, str) and v.strip(), f
+              entries.update(data)
+          print(f"{len(files)} dictionary files, {len(entries)} entries")
+          PY
+      - name: Run repository tests
+        run: python -m unittest discover -s tests -v

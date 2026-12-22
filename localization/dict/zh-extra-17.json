@@ -1,0 +1,13 @@
+{
+  "Scope height": "示波器高度",
+  "Longest side in pixels": "最长边（像素）",
+  "Custom crop ratio width": "自定义裁剪比例宽度",
+  "Custom crop ratio height": "自定义裁剪比例高度",
+  "Straighten to 0°": "校正到 0°",
+  "Tone graph: the print's brightness for each film exposure": "影调图：各胶片曝光量对应的放印亮度",
+  "{count} edit in {tab}": "{tab}中有 {count} 项修改",
+  "{count} edits in {tab}": "{tab}中有 {count} 项修改",
+  "Reset {title}\t{value}": "重置{title}\t{value}",
+  "Explore film stocks, shape the print": "探索胶片配方，塑造放印",
+  "6016 × 4016 · developed in 1.2 s Original Fit 100%": "6016 × 4016 · 1.2 秒显影 原始 适应 100%"
+}

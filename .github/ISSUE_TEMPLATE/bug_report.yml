@@ -1,0 +1,50 @@
+name: 汉化问题 / Bug Report
+description: 报告翻译遗漏、错译、界面显示异常或汉化构建问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 请先确认使用最新 Release，并尽量附截图；上游程序功能问题请提交到 noahhaasis/negs。
+  - type: input
+    id: version
+    attributes:
+      label: Negs-zh 版本
+      placeholder: "例如 0.21.0.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 翻译遗漏（仍是英文）
+        - 翻译错误 / 不通顺
+        - 界面文字截断、重叠或乱码
+        - 构建 / 安装 / 运行问题
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: 出现位置
+      description: 窗口、菜单、设置页或对话框名称；最好附截图
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 原文与期望译文
+      placeholder: "原文：... / 当前显示：... / 期望：..."
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      placeholder: "Windows 版本；Negs-zh 版本；是否使用便携包"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 截图、控制台/构建报错、测试照片类型等

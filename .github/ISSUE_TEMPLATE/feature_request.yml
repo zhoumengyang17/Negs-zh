@@ -1,0 +1,26 @@
+name: 汉化建议 / Feature Request
+description: 建议改进词表、术语一致性或汉化工具链
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 建议内容
+      description: 哪个界面文本、术语或工具链环节可以改进？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+      description: 建议的译文、术语表调整或脚本改进
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: 约束确认
+      options:
+        - label: 建议不改变上游显影算法、渲染效果或导出行为
+          required: true
+        - label: 专有名词（胶片/相纸/品牌/色彩空间）保持英文原名或已说明理由

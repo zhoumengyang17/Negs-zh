@@ -1,0 +1,9 @@
+{
+  "Slider": "滑块",
+  "NEW PHOTOGRAPHS": "新照片",
+  "Films Negs prepared itself from manufacturers’ datasheets, still being checked: the Eterna cine films; Pro 160S, 160C and 800Z, Superia 1600, True Definition 400 and Reala Ace; Kodak Portra 400NC, 400VC and EXR 100T; Agfa Portrait XPS 160 and Konica Minolta Professional 160; the Velvia 100F, Provia 400F and 400X, Sensia and 64T slides; and the Eterna-CP and Agfa Print CP30 print films. Photos already using one keep it.": "Negs 根据厂商数据表自行制作、仍在核查中的胶片：Eterna 电影胶片；Pro 160S、160C 和 800Z、Superia 1600、True Definition 400 与 Reala Ace；柯达 Portra 400NC、400VC 和 EXR 100T；Agfa Portrait XPS 160 与 Konica Minolta Professional 160；Velvia 100F、Provia 400F 和 400X、Sensia 与 64T 反转片；以及 Eterna-CP 与 Agfa Print CP30 电影拷贝片。已在使用其中某款的照片会保留它。",
+  "A RAW and the camera’s JPEG of the same name, such as IMG_0412.CR3 and IMG_0412.JPG, are one photo: the RAW develops, the JPEG goes to the Recycle Bin with it, and Original can show it. A JPEG you’ve already rated or edited stays a photo of its own.": "同名的 RAW 与相机 JPEG（例如 IMG_0412.CR3 和 IMG_0412.JPG）视为同一张照片：RAW 用于显影，JPEG 随它一起进入回收站，原图视图可显示这张 JPEG。已经评分或编辑过的 JPEG 会保留为独立照片。",
+  "Each photo remembers its own edits in a small file beside it, such as IMG_0412.CR3.negs, which travels with the folder. A photo you haven’t edited starts with the film and paper above, default Prep and Lab settings and no border; the Image Size and output colour stay.": "每张照片会把自身的调整记录在照片旁的小文件中，例如 IMG_0412.CR3.negs，并随文件夹一起移动。未编辑过的照片以上方选择的胶片和相纸、默认的预处理与暗房设置、无边框开始；图像尺寸和输出色彩保持不变。",
+  "All": "全部",
+  "From datasheets": "仅限数据表"
+}

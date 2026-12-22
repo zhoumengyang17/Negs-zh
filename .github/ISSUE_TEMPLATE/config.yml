@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞私下报告 / Private security report
+    url: https://github.com/zhoumengyang17/Negs-zh/security/advisories/new
+    about: 请不要公开提交安全问题；通过 GitHub Security Advisories 私下联系维护者。
+  - name: 上游 Negs 项目 / Upstream project
+    url: https://github.com/noahhaasis/negs
+    about: 显影算法、渲染、导出等上游功能问题请提交到上游仓库。

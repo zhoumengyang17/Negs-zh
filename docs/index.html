@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negs-zh · Negs 简体中文版</title>
+<meta name="description" content="Negs-zh：Negs 的 Windows x64 非官方简体中文版，基于上游 main d3d6a6e 源码级原生汉化。">
+<style>
+  :root { color-scheme: dark; --bg:#131313; --panel:#1d1d1d; --ink:#f2efe9; --muted:#a9a49b; --accent:#e8c477; --line:#333; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 24px; }
+  header { padding:64px 0 34px; }
+  .eyebrow { color:var(--accent); letter-spacing:.16em; font-size:12px; }
+  h1 { margin:12px 0 14px; font-size:clamp(34px,6vw,58px); line-height:1.12; }
+  .lede { color:var(--muted); font-size:18px; max-width:760px; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
+  .btn { display:inline-block; padding:11px 22px; border-radius:999px; border:1px solid var(--accent); text-decoration:none; font-weight:650; }
+  .btn.primary { background:var(--accent); color:#1a140b; }
+  .note { margin-top:14px; color:var(--muted); font-size:13px; }
+  .hero { border:1px solid var(--line); border-radius:18px; overflow:hidden; background:var(--panel); }
+  .hero img { display:block; width:100%; }
+  section { padding:30px 0; }
+  h2 { margin:0 0 14px; font-size:25px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .card h3 { margin:0 0 8px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .shots figure { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .shots img { display:block; width:100%; }
+  .shots figcaption { padding:9px 13px; color:var(--muted); font-size:13px; }
+  footer { padding:28px 0 54px; border-top:1px solid var(--line); margin-top:20px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">NEGS-ZH · UNOFFICIAL SIMPLIFIED CHINESE BUILD</div>
+    <h1>Negs 简体中文版</h1>
+    <p class="lede">基于上游 <a href="https://github.com/noahhaasis/negs">noahhaasis/negs</a> <code>main</code> @ <code>d3d6a6e</code> 重新编译的 Windows x64 原生汉化版本：界面文字全部中文化，显影算法、渲染效果与导出行为与上游一致。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/zhoumengyang17/Negs-zh/releases/latest">下载最新版（Releases）</a>
+      <a class="btn" href="https://github.com/zhoumengyang17/Negs-zh">查看 GitHub 仓库</a>
+    </div>
+    <div class="note">最新发布 0.21.0.2 · 1411 条展示层词表 + 82 个占位符模板 + 74 个覆盖源文件（含三个 helper）· GPL-3.0-only · 非官方汉化</div>
+  </header>
+
+  <div class="hero"><img src="assets/negs-zh-main.png" alt="Negs 简体中文版主界面"></div>
+
+  <section>
+    <h2>主要特性</h2>
+    <div class="grid">
+      <div class="card"><h3>源码层原生汉化</h3><p>1411 条词表 + 82 个占位符模板覆盖主窗口、五个菜单、裁剪、设置、提示与帮助，三个 spektrafilm helper 同步汉化；不依赖语言切换开关。已用 REA 核对官方 0.20.3 / 0.21.0 原版 exe，并按上游官方中文词表统一术语。</p></div>
+      <div class="card"><h3>上游能力完整保留</h3><p>70+ 胶片与相纸、RAW / JPEG / TIFF / PNG 输入、16 位输出、ICC 配置、33³ sRGB LUT 与物理胶片模拟。</p></div>
+      <div class="card"><h3>可复现的汉化流程</h3><p><code>localization/overlay/</code> 提供 74 个覆盖文件（另合入上游 #45 颗粒下限与 #61 只读目录修复），词表 JSON 可用 <code>gen_zh.py</code> 一键生成 <code>zh.rs</code>，支持 <code>--check</code> 校验与占位符模板单测。</p></div>
+      <div class="card"><h3>非官方声明</h3><p>本仓库与 Negs 上游无隶属关系；除合入两项上游已确认 bug 修复外，显影算法与导出行为不改动，翻译问题请提交到本仓库。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>界面截图</h2>
+    <div class="shots">
+      <figure><img src="assets/negs-zh-crop.png" alt="裁剪面板"><figcaption>裁剪面板 · 原始比例 / 中文提示</figcaption></figure>
+      <figure><img src="assets/negs-zh-menu-photo.png" alt="照片菜单"><figcaption>照片菜单</figcaption></figure>
+      <figure><img src="assets/negs-zh-settings.png" alt="设置窗口"><figcaption>设置窗口 · 照片 / 速度 / 维护 / 外观</figcaption></figure>
+      <figure><img src="assets/negs-zh-menu-file.png" alt="文件菜单"><figcaption>文件菜单</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>下载与运行</h2>
+    <div class="grid">
+      <div class="card"><h3>Windows 10 / 11 x64</h3><p>从 Releases 下载便携包并解压到任意目录；保持 <code>Negs.exe</code>、三个中文 <code>spektrafilm*.exe</code> 与 <code>data</code> 文件夹在同一目录。覆盖范围为 Windows 客户端与随包 helper；Web 版原生支持中文，macOS / Linux / Android 不在本轮范围。</p></div>
+      <div class="card"><h3>未签名提示</h3><p>便携包未做代码签名，首次运行可能触发 SmartScreen；请核对 SHA-256 后选择「更多信息 → 仍要运行」。</p></div>
+      <div class="card"><h3>从源码构建</h3><p>检出上游基线提交，应用 <code>localization/apply.ps1</code> 或补丁，使用 Rust stable + MSVC 编译客户端与三个图像引擎。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Negs-zh 是非官方简体中文版，沿用上游 GNU GPL-3.0-only 许可，详见仓库 <a href="https://github.com/zhoumengyang17/Negs-zh/blob/main/LICENSE">LICENSE</a> 与 <a href="https://github.com/zhoumengyang17/Negs-zh/blob/main/docs/localization.md">汉化说明</a>。</p>
+  </footer>
+</div>
+</body>
+</html>
