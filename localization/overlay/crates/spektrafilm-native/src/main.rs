@@ -1511,7 +1511,12 @@ impl Session {
                 // interactive render is a smaller frame of it that never
                 // enlarges the source. A bounded preview source also caps
                 // settled previews so we never upscale a 4 MP working copy.
-                let photo_dimensions = preview_cap(size.working, limit_preview);
+                // A crop enlarged past the whole-frame limit is developed
+                // region by region for export; its on-screen frame is the
+                // preview-sized whole frame and never the huge virtual one.
+                let virtual_oversized = u64::from(size.working.0) * u64::from(size.working.1)
+                    > spektrafilm_io::image_size::MAX_WORKING_PIXELS;
+                let photo_dimensions = preview_cap(size.working, limit_preview || virtual_oversized);
                 let dimensions = match interactive_scale.filter(|&s| s < 1.0) {
                     Some(s) => interactive_dimensions(photo_dimensions, s, source_img_size),
                     None if source_reduced => interactive_dimensions(photo_dimensions, 1.0, source_img_size),
@@ -1608,6 +1613,9 @@ impl Session {
                 let source = &source_entry.image;
                 let input_colour = source_entry.colour.clone();
                 let lens_correction_supported = source_entry.lens_correction_supported;
+                // The grain, the glare and the scanner's blurs keep the size
+                // they have in the export, however small this frame is.
+                pipeline = pipeline.with_pixel_scale(export_scale(dimensions, size.working));
                 let working = if dimensions == photo_dimensions {
                     pipeline = pipeline.with_prepared_frame(self.prepared_photo.clone()).with_film_cache(0, self.source_loads);
                     working_source(

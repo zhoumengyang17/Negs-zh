@@ -179,7 +179,7 @@ fn prep_follows_the_file_and_the_brightness_match() {
     f.state.brightness_match = Some(state::BrightnessMatch { ev: Some(0.5), inputs: Some(state::match_inputs(&f.state)), ..Default::default() });
     f.set(state::PREP_EXPOSURE, json!(0.75));
     let view = f.view();
-    assert_eq!(row_of(&view, |k| *k == Kind::Note(Note::Brightness)).hint, "从 +0.50 EV 起步以匹配相机。");
+    assert_eq!(row_of(&view, |k| *k == Kind::Note(Note::Brightness)).hint, "为匹配相机亮度，起始曝光为 +0.50 EV。");
     let exposure = row_of(&view, |k| *k == Kind::ExposureOffset);
     let s = exposure.slider.unwrap();
     assert_eq!((s.value, s.low, s.high, exposure.value.as_str()), (0.25, -3.5, 2.5, "0.25"));
@@ -341,10 +341,10 @@ fn counts_and_the_pane_header() {
     assert_eq!(f.view().total, 0);
     // The edit list: each edit back alone, or the whole tab, one step each.
     let list = edits::edits(Tab::Prep, &f.facts(), '.');
-    assert_eq!(command::edits_head(Tab::Prep, list.len()), "预调中有 2 项修改");
+    assert_eq!(command::edits_head(Tab::Prep, list.len()), "预处理中有 2 项修改");
     assert_eq!(command::edits_head(Tab::Output, 1), "输出中有 1 项修改");
     let all = edit_list(Tab::Prep, &list, EditChoice::All).unwrap();
-    assert_eq!(all, Effect::ResetEdits(list.iter().map(|e| e.target).collect(), "重置预调".into()));
+    assert_eq!(all, Effect::ResetEdits(list.iter().map(|e| e.target).collect(), "重置预处理".into()));
     let i = list.iter().position(|e| e.target == Target::Param("prep.highlights")).unwrap();
     let title = list[i].title.clone();
     assert_eq!(edit_list(Tab::Prep, &list, EditChoice::One(i)), Some(Effect::ResetEdits(vec![Target::Param("prep.highlights")], format!("重置{title}"))));

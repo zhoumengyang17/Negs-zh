@@ -22,7 +22,7 @@ impl Tab {
 
     pub fn title(self) -> &'static str {
         match self {
-            Tab::Prep => "预调",
+            Tab::Prep => "预处理",
             Tab::Lab => "暗房",
             Tab::Output => "输出",
         }

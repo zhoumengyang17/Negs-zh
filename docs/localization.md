@@ -1,6 +1,6 @@
 # 汉化方法与验证说明
 
-本仓库对 Negs Windows 版的汉化是**源码层原生汉化**，不依赖系统语言设置；以界面文本汉化为主，另合入上游已确认的 bug 修复（Issue #45 颗粒密度下限、#61 Windows 只读目录属性），不改变其它渲染与导出行为。
+本仓库对 Negs Windows 版的汉化是**源码层原生汉化**，不依赖系统语言设置；以界面文本汉化为主，另合入上游已确认的 bug 修复（Issue #45 颗粒密度下限、#61 Windows 只读目录属性、#49 RAW 高光裁切与饱和蓝区黑斑、#51 内置 profile 密度曲线层轴顺序、#50 GFX100 RAW 回退、#20 轴对齐裁切区域高倍放大导出、预览颗粒缩放 `44d93f39`、#62 rawler 解码 panic 回退 LibRaw，以及富士 RAF APP1 方向与 Windows WIC EXIF 5/7 方向修正），不改变其它渲染与导出行为。2026-12-23 全盘审查另加固了 #20 区域导出的路径判定、f32 精确采样、边界 halo 上下文与整图测光。
 
 ## 对应上游
 
@@ -20,7 +20,7 @@
    - `windows/src/ui/mod.rs` 的 `menu_text()` 负责带快捷键的菜单文本、`Undo `/`Redo ` 前缀拼接（如「撤销 更改调整\tCtrl+Z」）以及 `&` 助记符剥离。
    - 菜单构建处（`mod.rs`、`library.rs`、`presets.rs`）用 `menu_text()` / `wide()` 包裹。
 3. **源码内嵌译文**
-   - overlay 共 129 个文件：99 个 `.rs`、28 个 `data/profiles/*.json` 与 2 个 `tools/film_profiles/*.py`（相对基线全部 129 个均有差异）中的用户可见字符串（对话框、提示、状态、帮助、错误信息、共享 crate、helper 输出与测试断言等）直接译成中文；部分格式化文案（如 `裁剪 · {} · {} × {} px`、亮度匹配提示）在格式化后查表或对参数调用 `zh::tr`。新增源码保持原有英文内部标识符，不新增界面文案。
+   - overlay 共 129 个文件：99 个 `.rs`、28 个 `data/profiles/*.json` 与 2 个 `tools/film_profiles/*.py`（相对基线全部 129 个均有差异）中的用户可见字符串（对话框、提示、状态、帮助、错误信息、共享 crate、helper 输出与测试断言等）直接译成中文；部分格式化文案（如 `裁剪 · {} · {} × {} px`、亮度匹配提示）在格式化后查表或对参数调用 `zh::tr`。新增的 RAW 回退、预览颗粒缩放与区域显影导出代码保持原有英文内部标识符，不新增界面文案。
 4. **帮助文本**
    - 上游帮助条目以英文句子为键；新的帮助句子（如 Athanor 2026 的光谱上采样说明）加入词表后由 `zh::tr` 翻译显示。
 
@@ -29,7 +29,7 @@
 | 文件 | 说明 |
 |---|---|
 | `dict/zh-map.json` | 基础词表（界面标签、设置项、菜单等） |
-| `dict/zh-extra-1.json` … `zh-extra-18.json` | 分批补充的词表（对话框、提示、帮助长文本、新版本新增句子等；`zh-extra-16.json` 为 0.20.3 逆向审计补全的 66 条，`zh-extra-17.json` 为 0.21.0 核对与模板机制补充的 12 条，`zh-extra-18.json` 为审查修复补充的动态文案） |
+| `dict/zh-extra-1.json` … `zh-extra-18.json` | 分批补充的词表（对话框、提示、帮助长文本、新版本新增句子等；`zh-extra-16.json` 为 0.20.3 逆向审计补全的 66 条，`zh-extra-17.json` 为 0.21.0 核对与模板机制补充的 12 条，`zh-extra-18.json` 为 0.21.0.3 审查修复补充的动态文案） |
 | `tools/gen_zh.py` | 合并词表、补充大写标题形式、识别命名/位置占位符模板并生成 `zh.rs` |
 | `overlay/windows/src/ui/zh.rs` | 生成结果（1411 条精确映射 + 82 个模板），构建时使用 |
 
@@ -48,6 +48,40 @@ python localization\tools\gen_zh.py
 3. 编译并检查是否出现新的未汉化英文：
    - 运行程序逐页检查（主界面、五个菜单、裁剪、设置各页）；
    - 检查源码中新增的英文界面字面量，按需加入 `dict/zh-extra-*.json` 或源文件。
+
+## 0.21.0.3 更新记录（2026-12-23）
+
+### 代码审查与区域导出修复
+
+- **#20 区域导出路径判定**：`export_tiled_to_file` 新增 `regional_crop_for(source, working, crop)`，仅当 working 超过 128 MP、`working != source`、crop 角为 0 且 crop 输出 ≤128 MP 时走 `ScaledRegion`，修正 >128 MP 源图无裁切时的 panic 风险与带角度 straightened crop 误入轴对齐路径的问题。
+- **区域采样逐位一致**：`ScaledRegion::extract_rect` 改为先纵向再横向的 f32 可分离 Catmull–Rom，共用 `resize.rs` 公共 tap 计算；新增 `scaled_region_matches_whole_frame_catmull_rom_bit_for_bit` 逐位一致测试。
+- **边界空间滤波上下文与测光**：区域渲染按 `required_halo` 扩展并 clamp 到虚拟帧，`TiledPrep` 在扩展区域构建，输出只拷贝 crop 区域；自动曝光测光改用替换源前整图 `metering_preview()`。
+- **超大尺寸地址校验**：`image_size::resolve` 提前校验 `addressable`，仅在 addressable 时计算 `region_crop`，并新增非放大 straightened crop 的 >128 MP 源图接受测试；区域测试合计新增 3 项。
+
+### 上游核查与修复
+
+- 通过 `gh api` 复核 `noahhaasis/negs` 全部 Issues（#50、#20、#62 等）与提交；下载上游 v0.22.1 全量源码包到本地对照，并在 `round2`/`round3` 保存补丁与 issue JSON。截至核对时上游仍无 #62 的新修复；小米 DNG 的 Dropbox 样本因 DNS/TLS 网络限制未能下载，无样本可复现，只能对 rawler decode panic 做回退防护。
+- **官方中文词表与术语统一**：对照上游 v0.22.1 官方中文词表（600 条）修订「匹配原图亮度」、曝光起始提示与 Fotufilm 说明；统一「预处理」「放印平衡」「纯色」「拍摄时设置」等内嵌旧译，清除「预调」「实色」「平衡放印」「来自数据表」「内置胶片」等残留。
+- **上游 Issue #49**：`crates/spektrafilm-io/src/highlights.rs` 与 `highlights/tests.rs` 新增传感器域高光重建（inpaint opposed，demosaic 前执行），更新 `bounded.rs`、`lib.rs`、`white_balance.rs`，测试 `reconstructed_highlights_match_across_full_banded_and_tiled_paths`。
+- **上游 Issue #51**：`profile.rs` 防回归测试 + 28 个 `data/profiles/*.json` 轴顺序修改 + `tools/film_profiles/{neutralise_positive.py,pipeline.py}` 修正。
+- **Windows WIC EXIF 5/7**：`thumbnail.rs::transform` 按 WIC 先 flip 后 rotate 的顺序把 5 改为 Rotate270+FlipH、7 改为 Rotate90+FlipH，新增方向映射单测。
+- **RAF APP1 方向**：`embedded_preview.rs` 解析 RAF 内嵌 JPEG APP1 `Exif\0\0` 方向（1–8），修复竖拍 RAF 预览/缩略图方向，新增 `finds_raf_preview_and_app1_orientation`。
+- **上游 Issue #50**：rawler 上游 `0cbf7ae3`（RAF metadata crop 越界检查）、`dcc8b300`（`Rect::try_adapt`/default crop 越界报错而非 panic）应用到 `vendor/rawler`；`spektrafilm-io` 按 `833b374c`/`7074d475` 手工适配：新增 `LibRawUnpack`、`unpack_raw`、`develop_or_retry_with_libraw`、`catch_panic`，rawler metadata 显影失败/panic 时 reopen 并以 `libraw::Metadata::LibRaw` 重试；`bounded.rs` 加载器、紧凑帧、方向提取捕获 panic 回退；新增 Bayer DNG 夹具与三项测试。
+- **预览颗粒缩放 `44d93f39`**：新增 `spektrafilm-model/src/preview_scale.rs`；`grain.rs` 增加 `scan_usm`/`scan_blur`/`pixel_scale`/`preview_particles` 与 `noise_gain^-2` 粒子数补偿；`spektrafilm-core` 在颗粒模糊/USM sigma、眩光粗糙度/模糊、镜头模糊、USM 半径与分块 halo 按 `pixel_scale` 缩放，GPU/CPU/导出贯通；新增 `tests/preview_scale.rs` 3 项测试。
+- **上游 Issue #20（裁切后大倍率放大）**：`image_size.rs::resolve` 允许轴对齐 crop 且裁切输出 ≤128 MP 的虚拟帧超过 128 MP（straightened crop 仍 `TooLarge`）；`tiled_export.rs` 新增 `ExportSource::ScaledRegion` + Catmull-Rom 直接采样虚拟工作帧、虚拟坐标 tile 规划与 crop 本地 f32 累加器；预览端超大虚拟帧按 12 MP 上限；新增 `crop_enlarged_past_the_whole_frame_limit_develops_only_the_crop_region` 测试并更新 `model.rs` 尺寸回退测试断言。
+- **#62 防护与 `94e9d025`**：`unpack_raw` 对 `rawler::decode` 捕获 panic 并回退 LibRaw，新增 `RAWLER_DECODE_HOOK` 与解码 panic 测试；仅移植 `embedded_preview.rs::jpeg_at` 的 `len < 2` 与 `checked_add` 加固；CR3 THMB/PRVW 与 macOS ImageIO/cloud-placeholder 未移植。真正挂起类问题因缺样本未验证。
+- **明确不适用**：lab scanner `3708ae7f`/`6ac57bfb` 依赖 0.22 新增 `lab_scan` 模块（0.21 基线没有对应模块、字段、UI 参数或 shader），如实不纳入。
+
+### 验证结果
+
+| 项目 | 结果 |
+|---|---|
+| 词表/自检 | 1411 条精确映射 + 82 个命名模板；`gen_zh.py --check`、`tests/test_repo.py` 6 项通过 |
+| overlay/补丁 | **129 个文件**（99 `.rs` + 28 profile JSON + 2 Python；相对 `d3d6a6e` 全部 129 个有差异）；补丁 4,607,594 字节，SHA-256 `c8c4f277d7098cdf6ea5beb96ce2dc0606cb53473511ac4efaf8c4f9705d99d0`，纯净基线 `git apply --check` 通过 |
+| 自动化测试 | `cargo test --locked --workspace` 585 passed / 0 failed / 6 ignored；`negs-app` 274 passed / 0 failed / 2 ignored；`windows` 40 passed / 0 failed |
+| 实机验收 | 部署版 `Negs.exe` 启动加载 `002_04.jpg` 正常退出；部署版 `spektrafilm-native.exe` GPU 实测 1600×1067 + 0.2% 裁切 + 600 px：导出 600×400、1 tile、约 165 ms；带 1° 角度时返回 128 MP 上限错误而不 panic |
+| 构建产物 | `Negs.exe` 19,197,952 字节；`spektrafilm-native.exe` 20,906,496；`spektrafilm.exe` 19,607,552；`spektrafilm-f64.exe` 19,620,864（完整哈希见 CHANGELOG） |
+| 截图 | 界面文案无改动，`docs/assets` 5 张 PNG 沿用现有实机截图 |
 
 ## 0.21.0.2 逆向初始版记录（2026-12-22）
 

@@ -3300,7 +3300,7 @@ impl Model {
         let photo = self.photo_size();
         if let Some(border) = self.state.border.exported(photo.width as u32, photo.height as u32) {
             let style = match border.style {
-                crate::border::BorderStyle::Solid => "实色",
+                crate::border::BorderStyle::Solid => "纯色",
                 crate::border::BorderStyle::Keyline => "细线框",
                 crate::border::BorderStyle::Film => "胶片",
                 crate::border::BorderStyle::Film35 => "35mm",
@@ -3847,7 +3847,7 @@ impl Model {
         let command = json!({"command": "balance_print", "film": self.state.film,
             "paper": self.state.paper, "params": self.state.params});
         self.balancing_print = true;
-        self.status = "正在平衡放印…".into();
+        self.status = "正在放印平衡…".into();
         self.mark(dirty::INSPECTOR | dirty::STATUS);
         engine.request(command, engine::timeout_for("balance_print"), move |result| {
             host::post(move |model: &mut Model| {
@@ -3858,7 +3858,7 @@ impl Model {
                         let mut next = model.state.clone();
                         json::set(&mut next.params, "enlarger.m_filter_shift", json!(m));
                         json::set(&mut next.params, "enlarger.y_filter_shift", json!(y));
-                        model.apply(next, "平衡放印");
+                        model.apply(next, "放印平衡");
                         model.status = format!("放印已平衡：品红 {m:.2}，黄色 {y:.2}");
                     }
                     Err(error) => model.report(&error),
@@ -4428,11 +4428,11 @@ mod tests {
         assert!(model.error.is_none());
     }
 
-    /// #20: a remembered Longest side too large for the crop gives way to
-    /// the crop's own longest side instead of refusing the switch, and stays
-    /// remembered; one that fits is still used. In a child process with a
-    /// profile of its own, since choosing a size saves the preferences.
-    #[test]
+    /// #20: a remembered Longest side is kept even when its whole virtual frame
+            // exceeds 128 MP, since the crop region is developed directly.
+            // In a child process with a profile of its own, since choosing a
+            // size saves the preferences.
+            #[test]
     fn longest_side_falls_back_to_the_crop_when_the_remembered_one_does_not_fit() {
         super::harness::isolated(concat!(module_path!(), "::longest_side_falls_back_to_the_crop_when_the_remembered_one_does_not_fit"), || {
             let cropped = |remembered: Option<u32>, side: f64| {
@@ -4444,10 +4444,11 @@ mod tests {
                 model.choose_image_size(state::SizeMode::LongestSide);
                 model
             };
-            // 6000 px on a 20% crop needs a 30000 × 20000 px frame, over the limit.
+            // 6000 px on a 20% crop has a 30000 × 20000 px virtual frame,
+            // developed region by region from the crop; the remembered size fits.
             let model = cropped(Some(6000), 0.2);
             assert_eq!(model.size_mode(), state::SizeMode::LongestSide);
-            assert_eq!(state::size_target(&model.state.params), Some(1200));
+            assert_eq!(state::size_target(&model.state.params), Some(6000));
             assert_eq!(model.size_error, None);
             assert_eq!(model.prefs.image_size_long_side, Some(6000));
             // A remembered value that fits is used as before.
@@ -4622,7 +4623,7 @@ mod tests {
         solve(&mut model, first.clone(), 0.8);
         assert_eq!((matched(&model), model.exposure_offset()), (0.8, 0.0));
         assert!(!model.brightness_match_pending() && !model.exposure_offset_modified());
-        assert_eq!(model.brightness_match_note().as_deref(), Some("从 +0.80 EV 起步以匹配相机。"));
+        assert_eq!(model.brightness_match_note().as_deref(), Some("为匹配相机亮度，起始曝光为 +0.80 EV。"));
         let (low, high) = model.exposure_offset_range();
         assert!((low + 3.8).abs() < 1e-9 && (high - 2.2).abs() < 1e-9, "The total stays within ±3 EV");
         // Prep and the print exposure are the user's: they never re-solve.
@@ -5181,7 +5182,7 @@ mod preset_tests {
         let card = live.engine.paths.data.parent().unwrap().join("docs").join("card.jpg");
         let ev = match_through_the_helper(&mut live, &card, false);
         eprintln!("card.jpg matched at {ev} EV: {:?}", live.model.brightness_match_note());
-        assert!(live.model.brightness_match_note().unwrap().contains("匹配原始照片"));
+        assert!(live.model.brightness_match_note().unwrap().contains("匹配原图亮度"));
         let Some(raw) = std::env::var_os("NEGS_TEST_RAW").map(PathBuf::from) else {
             eprintln!("skipped the RAW: set NEGS_TEST_RAW");
             return;

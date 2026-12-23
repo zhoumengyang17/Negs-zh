@@ -179,11 +179,11 @@ impl Brightness<'_> {
         let m = self.params.state.brightness_match.as_ref()?;
         let ev = m.ev?;
         let value = format!("{}{:.2}", if ev >= 0.0 { "+" } else { "−" }, ev.abs());
-        let reference = if self.is_raw { "相机" } else { "原始照片" };
+        let reference = if self.is_raw { "相机" } else { "原图" };
         Some(if m.highlight_limited {
-            format!("从 {value} EV 起步以匹配{reference}，为保护高光已收敛。")
+            format!("为匹配{reference}亮度，起始曝光为 {value} EV（为保护高光有所收敛）。")
         } else {
-            format!("从 {value} EV 起步以匹配{reference}。")
+            format!("为匹配{reference}亮度，起始曝光为 {value} EV。")
         })
     }
 

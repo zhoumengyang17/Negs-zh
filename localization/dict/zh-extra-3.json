@@ -18,7 +18,7 @@
   "New photographs start with Prep › Match camera brightness on: a RAW develops about as bright as the camera's own preview, a JPEG or TIFF as the file itself.": "新照片默认开启“预处理 › 匹配相机亮度”：RAW 会显影到与相机预览相近的亮度，JPEG 或 TIFF 则按文件本身。",
   "Films": "胶片",
   "Fotufilm films": "Fotufilm 胶片",
-  "Films ported from Fotufilm. From datasheets hides the eight it models from sample photographs rather than the manufacturer’s data. Photos already using a hidden film keep it.": "从 Fotufilm 移植的胶片。“仅限数据表”会隐藏根据样片建模、而非厂商数据的八款胶片。已在用被隐藏胶片的照片会保留它。",
+  "Films ported from Fotufilm. From datasheets hides the eight it models from sample photographs rather than the manufacturer’s data. Photos already using a hidden film keep it.": "从 Fotufilm 移植的胶片。“仅限数据表”会隐藏其中八款根据样片而非厂商数据建模的胶片。已在使用被隐藏胶片的照片会保留它。",
   "Show Negs-built films": "显示 Negs 自制胶片",
   "RAW + JPEG": "RAW + JPEG",
   "Show camera JPEGs separately": "单独显示相机 JPEG",

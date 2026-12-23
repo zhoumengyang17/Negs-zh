@@ -140,7 +140,24 @@ pub fn grain_settings(film: &Profile, params: &GrainParams) -> GrainSettings {
         mult_usm_amount: params.mult_usm_amount,
         blur_dye_clouds_um: params.blur_dye_clouds_um,
         micro_structure: params.micro_structure,
+        scan_usm: None,
+        scan_blur: 0.0,
+        pixel_scale: 1.0,
     }
+}
+
+/// Like [`grain_settings`], plus the active scanner unsharp mask and lens blur
+/// so the preview's noise gain accounts for every pixel filter, and the
+/// frame's [`crate::pipeline::Pipeline::with_pixel_scale`].
+pub fn grain_settings_for_runtime(film: &Profile, params: &RuntimeParams, pixel_scale: f64) -> GrainSettings {
+    let mut settings = grain_settings(film, &params.film_render.grain);
+    let [sigma, amount] = params.scanner.unsharp_mask;
+    if sigma > 0.0 && amount > 0.0 {
+        settings.scan_usm = Some([sigma as f64, amount as f64]);
+    }
+    settings.scan_blur = params.scanner.lens_blur.max(0.0) as f64;
+    settings.pixel_scale = pixel_scale;
+    settings
 }
 
 /// The film's grain density floor, resolved like `grain_settings`. Upstream

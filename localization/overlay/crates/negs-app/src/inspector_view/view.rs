@@ -327,7 +327,7 @@ pub fn note_text(facts: &InspectorFacts, note: Note) -> String {
         Note::Roll => String::new(),
         Note::NegativeDaylight => {
             if facts.is_raw && json::string(facts.value("io.raw_white_balance.mode")) != "daylight" {
-                "日光背光下的负片请把白平衡设为“日光”；“拍摄时”可能会给照片染色。".into()
+                "日光背光下的负片请把白平衡设为“日光”；“拍摄时设置”可能会给照片染色。".into()
             } else {
                 String::new()
             }
